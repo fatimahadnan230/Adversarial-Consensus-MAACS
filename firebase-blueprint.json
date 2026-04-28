@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "Analysis": {
+      "title": "Decision Analysis",
+      "description": "Records of multi-agent adversarial consensus decisions.",
+      "type": "object",
+      "properties": {
+        "input": { "type": "object" },
+        "proposer": { "type": "object" },
+        "adversary": { "type": "object" },
+        "mediator": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["input", "proposer", "adversary", "mediator", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/analyses/{analysisId}": {
+      "schema": "Analysis",
+      "description": "Collection of all consensus analyses performed."
+    }
+  }
+}

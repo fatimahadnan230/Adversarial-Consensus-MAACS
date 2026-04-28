@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidAnalysis(data) {
+      return data.keys().hasAll(['input', 'proposer', 'adversary', 'mediator', 'timestamp', 'userId'])
+        && data.input is map
+        && data.proposer is map
+        && data.adversary is map
+        && data.mediator is map
+        && (data.timestamp is timestamp || data.timestamp is string) // Allowing both for flexibility, but prefer serverTimestamp
+        && data.userId is string;
+    }
+
+    // Analyses - Shared high-stakes decision logs
+    match /analyses/{analysisId} {
+      // Publicly readable for transparency as per app requirements
+      allow read, list: if true;
+      
+      // Allow creation of analysis logs
+      // Note: In production, we'd check if the user matches request.auth.uid if they are logged in
+      allow create: if isValidAnalysis(incoming());
+      
+      // Immutable audit log
+      allow update, delete: if false;
+    }
+  }
+}
